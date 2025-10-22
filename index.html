@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>⛪ Sistema de Administração da Igreja</title>
+  <style>
+    /* Reset e estilos base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    :root {
+      --primary: #2c3e50;
+      --secondary: #3498db;
+      --accent: #e74c3c;
+      --light: #ecf0f1;
+      --dark: #2c3e50;
+      --success: #2ecc71;
+      --warning: #f39c12;
+      --danger: #e74c3c;
+      --info: #17a2b8;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --radius: 8px;
+    }
+    
+    body {
+      background-color: #f8f9fa;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #34495e 100%);
+      color: white;
+      padding: 1rem 2rem;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    header h1 {
+      margin-bottom: 1rem;
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    
+    nav button {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+    
+    nav button:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+    
+    nav button.active {
+      background-color: var(--secondary);
+      box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+    }
+    
+    /* Main Content */
+    main {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      min-height: calc(100vh - 120px);
+    }
+    
+    .section {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .section.active {
+      display: block;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-left: 4px solid var(--secondary);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card h2 {
+      margin-bottom: 1rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--light);
+      padding-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    /* Grid Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background: white;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid #e9ecef;
+    }
+    
+    th {
+      background-color: var(--light);
+      font-weight: 600;
+      color: var(--primary);
+    }
+    
+    tr:hover {
+      background-color: #f8f9fa;
+    }
+    
+    /* Forms */
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--primary);
+    }
+    
+    .required::after {
+      content: " *";
+      color: var(--danger);
+    }
+    
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    
+    button {
+      background-color: var(--secondary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button.danger {
+      background-color: var(--danger);
+    }
+    
+    button.danger:hover {
+      background-color: #c0392b;
+    }
+    
+    button.success {
+      background-color: var(--success);
+    }
+    
+    button.success:hover {
+      background-color: #27ae60;
+    }
+    
+    button.warning {
+      background-color: var(--warning);
+    }
+    
+    button.warning:hover {
+      background-color: #e67e22;
+    }
+    
+    button.info {
+      background-color: var(--info);
+    }
+    
+    button.info:hover {
+      background-color: #138496;
+    }
+    
+    button.small {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.875rem;
+    }
+    
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius);
+      color: white;
+      box-shadow: var(--shadow);
+      z-index: 1000;
+      max-width: 300px;
+      animation: slideIn 0.3s, fadeOut 0.5s 2.5s forwards;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .toast.success {
+      background-color: var(--success);
+    }
+    
+    .toast.error {
+      background-color: var(--danger);
+    }
+    
+    .toast.warning {
+      background-color: var(--warning);
+    }
+    
+    .toast.info {
+      background-color: var(--info);
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      text-align: center;
+      border-top: 4px solid var(--secondary);
+      transition: transform 0.3s ease;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-3px);
+    }
+    
+    .stat-card.members { border-top-color: var(--success); }
+    .stat-card.donations { border-top-color: var(--info); }
+    .stat-card.events { border-top-color: var(--warning); }
+    .stat-card.ministries { border-top-color: var(--secondary); }
+    
+    .stat-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 0.5rem 0;
+    }
+    
+    .stat-label {
+      color: #666;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    
+    /* Loading */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid var(--secondary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: #666;
+    }
+    
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+    
+    /* Search and Filters */
+    .search-box {
+      margin-bottom: 1.5rem;
+    }
+    
+    .search-box input {
+      max-width: 300px;
+    }
+    
+    /* Responsividade */
+    @media (max-width: 768px) {
+      header {
+        padding: 1rem;
+      }
+      
+      .header-content {
+        text-align: center;
+      }
+      
+      nav {
+        justify-content: center;
+      }
+      
+      main {
+        padding: 1rem;
+      }
+      
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      
+      .btn-group {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      table {
+        font-size: 0.875rem;
+      }
+      
+      th, td {
+        padding: 0.5rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      nav button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <h1>⛪ Sistema de Administração da Igreja</h1>
+      <nav>
+        <button id="dashboard-btn" class="active" onclick="navigate('dashboard')">📊 Dashboard</button>
+        <button id="membros-btn" onclick="navigate('membros')">👥 Membros</button>
+        <button id="dizimos-btn" onclick="navigate('dizimos')">💰 Dízimos</button>
+        <button id="eventos-btn" onclick="navigate('eventos')">📅 Eventos</button>
+        <button id="ministerios-btn" onclick="navigate('ministerios')">🎯 Ministérios</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <!-- Dashboard -->
+    <section id="dashboard" class="section active">
+      <div class="card">
+        <h2>📊 Visão Geral</h2>
+        <div class="stats">
+          <div class="stat-card members">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="total-membros">0</div>
+            <div class="stat-label">Total de Membros</div>
+          </div>
+          <div class="stat-card donations">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value" id="total-dizimos">R$ 0,00</div>
+            <div class="stat-label">Dízimos do Mês</div>
+          </div>
+          <div class="stat-card events">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value" id="proximo-evento">-</div>
+            <div class="stat-label">Próximo Evento</div>
+          </div>
+          <div class="stat-card ministries">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-value" id="total-ministerios">0</div>
+            <div class="stat-label">Ministérios Ativos</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="grid">
+        <div class="card">
+          <h2>👥 Membros Recentes</h2>
+          <div id="membros-recentes-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Data de Entrada</th>
+                </tr>
+              </thead>
+              <tbody id="membros-recentes">
+                <!-- Preenchido por JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h2>📅 Próximos Eventos</h2>
+          <div id="proximos-eventos-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Evento</th>
+                  <th>Data</th>
+                </tr>
+              </thead>
+              <tbody id="proximos-eventos">
+                <!-- Preenchido por JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Membros -->
+    <section id="membros" class="section">
+      <div class="card">
+        <h2>👥 Gerenciar Membros</h2>
+        <div class="btn-group">
+          <button id="btn-adicionar-membro" onclick="showFormMembro()" class="success">➕ Adicionar Membro</button>
+          <button id="btn-cancelar-membro" onclick="cancelarEdicaoMembro()" class="danger hidden">❌ Cancelar Edição</button>
+        </div>
+        
+        <div id="form-membro" class="hidden" style="margin-top: 1.5rem;">
+          <h3 id="titulo-form-membro">👤 Novo Membro</h3>
+          <input type="hidden" id="membro-id">
+          <div class="form-group">
+            <label for="nome" class="required">Nome Completo</label>
+            <input type="text" id="nome" placeholder="Nome completo">
+          </div>
+          <div class="form-group">
+            <label for="email" class="required">E-mail</label>
+            <input type="email" id="email" placeholder="E-mail">
+          </div>
+          <div class="form-group">
+            <label for="telefone" class="required">Telefone</label>
+            <input type="tel" id="telefone" placeholder="(11) 99999-9999">
+          </div>
+          <div class="form-group">
+            <label for="data-nascimento">Data de Nascimento</label>
+            <input type="date" id="data-nascimento">
+          </div>
+          <div class="form-group">
+            <label for="data-entrada" class="required">Data de Entrada</label>
+            <input type="date" id="data-entrada">
+          </div>
+          <div class="btn-group">
+            <button id="btn-salvar-membro" onclick="salvarMembro()" class="success">💾 Salvar</button>
+            <button onclick="hideFormMembro()" class="danger">❌ Cancelar</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h2>📋 Lista de Membros</h2>
+        <div class="search-box">
+          <input type="text" id="search-membros" placeholder="🔍 Buscar membros..." onkeyup="filtrarMembros()">
+        </div>
+        <div id="lista-membros-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>Data de Entrada</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-membros">
+              <!-- Preenchido por JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Dízimos -->
+    <section id="dizimos" class="section">
+      <div class="card">
+        <h2 id="titulo-form-dizimo">💰 Registrar Dízimo</h2>
+        <input type="hidden" id="dizimo-id">
+        <div class="form-group">
+          <label for="membro-dizimo" class="required">Membro</label>
+          <select id="membro-dizimo">
+            <option value="">Selecione um membro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="valor-dizimo" class="required">Valor (R$)</label>
+          <input type="number" id="valor-dizimo" step="0.01" min="0" placeholder="0,00">
+        </div>
+        <div class="form-group">
+          <label for="data-dizimo" class="required">Data</label>
+          <input type="date" id="data-dizimo">
+        </div>
+        <div class="btn-group">
+          <button id="btn-registrar-dizimo" onclick="salvarDizimo()" class="success">💾 Registrar Dízimo</button>
+          <button id="btn-cancelar-dizimo" onclick="cancelarEdicaoDizimo()" class="danger hidden">❌ Cancelar Edição</button>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h2>📊 Histórico de Dízimos</h2>
+        <div class="search-box">
+          <input type="text" id="search-dizimos" placeholder="🔍 Buscar dízimos..." onkeyup="filtrarDizimos()">
+        </div>
+        <div id="historico-dizimos-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Membro</th>
+                <th>Valor</th>
+                <th>Data</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="historico-dizimos">
+              <!-- Preenchido por JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Eventos -->
+    <section id="eventos" class="section">
+      <div class="card">
+        <h2>📅 Agendar Evento</h2>
+        <input type="hidden" id="evento-id">
+        <div class="form-group">
+          <label for="titulo-evento" class="required">Título do Evento</label>
+          <input type="text" id="titulo-evento" placeholder="Título do evento">
+        </div>
+        <div class="form-group">
+          <label for="descricao-evento">Descrição</label>
+          <textarea id="descricao-evento" rows="3" placeholder="Descrição do evento"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="data-evento" class="required">Data do Evento</label>
+          <input type="date" id="data-evento">
+        </div>
+        <div class="form-group">
+          <label for="hora-evento" class="required">Hora do Evento</label>
+          <input type="time" id="hora-evento">
+        </div>
+        <div class="btn-group">
+          <button id="btn-agendar-evento" onclick="salvarEvento()" class="success">💾 Agendar Evento</button>
+          <button id="btn-cancelar-evento" onclick="cancelarEdicaoEvento()" class="danger hidden">❌ Cancelar Edição</button>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h2>📋 Próximos Eventos</h2>
+        <div class="search-box">
+          <input type="text" id="search-eventos" placeholder="🔍 Buscar eventos..." onkeyup="filtrarEventos()">
+        </div>
+        <div id="lista-eventos-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Evento</th>
+                <th>Data</th>
+                <th>Hora</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-eventos">
+              <!-- Preenchido por JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Ministérios -->
+    <section id="ministerios" class="section">
+      <div class="card">
+        <h2>🎯 Gerenciar Ministérios</h2>
+        <div class="btn-group">
+          <button id="btn-adicionar-ministerio" onclick="showFormMinisterio()" class="success">➕ Criar Ministério</button>
+          <button id="btn-cancelar-ministerio" onclick="cancelarEdicaoMinisterio()" class="danger hidden">❌ Cancelar Edição</button>
+        </div>
+        
+        <div id="form-ministerio" class="hidden" style="margin-top: 1.5rem;">
+          <h3 id="titulo-form-ministerio">🎯 Novo Ministério</h3>
+          <input type="hidden" id="ministerio-id">
+          <div class="form-group">
+            <label for="nome-ministerio" class="required">Nome do Ministério</label>
+            <input type="text" id="nome-ministerio" placeholder="Nome do ministério">
+          </div>
+          <div class="form-group">
+            <label for="descricao-ministerio">Descrição</label>
+            <textarea id="descricao-ministerio" rows="3" placeholder="Descrição do ministério"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="lider-ministerio" class="required">Líder</label>
+            <select id="lider-ministerio">
+              <option value="">Selecione um líder</option>
+            </select>
+          </div>
+          <div class="btn-group">
+            <button id="btn-salvar-ministerio" onclick="salvarMinisterio()" class="success">💾 Salvar</button>
+            <button onclick="hideFormMinisterio()" class="danger">❌ Cancelar</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h2>📋 Lista de Ministérios</h2>
+        <div class="search-box">
+          <input type="text" id="search-ministerios" placeholder="🔍 Buscar ministérios..." onkeyup="filtrarMinisterios()">
+        </div>
+        <div id="lista-ministerios-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Ministério</th>
+                <th>Líder</th>
+                <th>Membros</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-ministerios">
+              <!-- Preenchido por JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Template de mensagem -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // Dados iniciais (simulação de banco de dados)
+    let dados = {
+      membros: [
+        { id: 1, nome: "João Silva", email: "joao@email.com", telefone: "(11) 99999-9999", dataNascimento: "1985-05-15", dataEntrada: "2020-01-10" },
+        { id: 2, nome: "Maria Santos", email: "maria@email.com", telefone: "(11) 88888-8888", dataNascimento: "1990-08-22", dataEntrada: "2021-03-15" },
+        { id: 3, nome: "Pedro Oliveira", email: "pedro@email.com", telefone: "(11) 77777-7777", dataNascimento: "1988-12-05", dataEntrada: "2022-06-20" },
+        { id: 4, nome: "Ana Costa", email: "ana@email.com", telefone: "(11) 66666-6666", dataNascimento: "1992-03-30", dataEntrada: "2023-01-15" }
+      ],
+      dizimos: [
+        { id: 1, membroId: 1, valor: 150.00, data: "2023-10-01" },
+        { id: 2, membroId: 2, valor: 200.00, data: "2023-10-05" },
+        { id: 3, membroId: 3, valor: 100.00, data: "2023-10-10" },
+        { id: 4, membroId: 4, valor: 180.00, data: "2023-10-12" }
+      ],
+      eventos: [
+        { id: 1, titulo: "Culto de Celebração", descricao: "Culto especial de domingo", data: "2023-10-15", hora: "19:00" },
+        { id: 2, titulo: "Estudo Bíblico", descricao: "Estudo do livro de Romanos", data: "2023-10-18", hora: "20:00" },
+        { id: 3, titulo: "Encontro de Jovens", descricao: "Encontro do ministério de jovens", data: "2023-10-20", hora: "19:30" },
+        { id: 4, titulo: "Reunião de Oração", descricao: "Momento especial de oração", data: "2023-10-25", hora: "18:00" }
+      ],
+      ministerios: [
+        { id: 1, nome: "Louvor", descricao: "Ministério de música e adoração", liderId: 1, membrosIds: [1, 2] },
+        { id: 2, nome: "Jovens", descricao: "Ministério para jovens de 15 a 25 anos", liderId: 2, membrosIds: [2, 3] },
+        { id: 3, nome: "Intercessão", descricao: "Ministério de oração", liderId: 3, membrosIds: [3, 4] }
+      ]
+    };
+
+    // Variáveis para controle de edição
+    let editandoMembro = false;
+    let editandoDizimo = false;
+    let editandoEvento = false;
+    let editandoMinisterio = false;
+
+    // Função para navegar entre as seções
+    function navigate(sectionId) {
+      // Esconder todas as seções
+      document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+      });
+      
+      // Remover classe active de todos os botões
+      document.querySelectorAll('nav button').forEach(button => {
+        button.classList.remove('active');
+      });
+      
+      // Mostrar a seção selecionada
+      document.getElementById(sectionId).classList.add('active');
+      
+      // Adicionar classe active ao botão correspondente
+      document.getElementById(`${sectionId}-btn`).classList.add('active');
+      
+      // Atualizar dados específicos da seção
+      if (sectionId === 'dashboard') {
+        atualizarDashboard();
+      } else if (sectionId === 'membros') {
+        atualizarListaMembros();
+      } else if (sectionId === 'dizimos') {
+        atualizarSelectMembros();
+        atualizarHistoricoDizimos();
+      } else if (sectionId === 'eventos') {
+        atualizarListaEventos();
+      } else if (sectionId === 'ministerios') {
+        atualizarSelectLideres();
+        atualizarListaMinisterios();
+      }
+    }
+
+    // Função para mostrar notificações
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icons = {
+        success: '✅',
+        error: '❌',
+        warning: '⚠️',
+        info: 'ℹ️'
+      };
+      
+      toast.innerHTML = `${icons[type] || '✅'} ${message}`;
+      toast.className = `toast ${type}`;
+      toast.classList.remove('hidden');
+      
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    // Dashboard
+    function atualizarDashboard() {
+      // Atualizar estatísticas
+      document.getElementById('total-membros').textContent = dados.membros.length;
+      
+      const mesAtual = new Date().getMonth();
+      const anoAtual = new Date().getFullYear();
+      const totalDizimos = dados.dizimos
+        .filter(dizimo => {
+          const dataDizimo = new Date(dizimo.data);
+          return dataDizimo.getMonth() === mesAtual && dataDizimo.getFullYear() === anoAtual;
+        })
+        .reduce((total, dizimo) => total + dizimo.valor, 0);
+      
+      document.getElementById('total-dizimos').textContent = `R$ ${totalDizimos.toFixed(2)}`;
+      
+      const hoje = new Date();
+      const proximoEvento = dados.eventos
+        .filter(evento => new Date(evento.data) >= hoje)
+        .sort((a, b) => new Date(a.data) - new Date(b.data))[0];
+      
+      document.getElementById('proximo-evento').textContent = proximoEvento ? 
+        proximoEvento.titulo.substring(0, 15) + (proximoEvento.titulo.length > 15 ? '...' : '') : '-';
+      
+      document.getElementById('total-ministerios').textContent = dados.ministerios.length;
+      
+      // Atualizar membros recentes
+      const membrosRecentes = document.getElementById('membros-recentes');
+      membrosRecentes.innerHTML = '';
+      
+      const membrosOrdenados = [...dados.membros].sort((a, b) => 
+        new Date(b.dataEntrada) - new Date(a.dataEntrada)
+      ).slice(0, 5);
+      
+      if (membrosOrdenados.length === 0) {
+        membrosRecentes.innerHTML = `
+          <tr>
+            <td colspan="2" class="empty-state">
+              <div>👥</div>
+              <p>Nenhum membro cadastrado</p>
+            </td>
+          </tr>
+        `;
+      } else {
+        membrosOrdenados.forEach(membro => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${membro.nome}</td>
+            <td>${formatarData(membro.dataEntrada)}</td>
+          `;
+          membrosRecentes.appendChild(tr);
+        });
+      }
+      
+      // Atualizar próximos eventos
+      const proximosEventos = document.getElementById('proximos-eventos');
+      proximosEventos.innerHTML = '';
+      
+      const eventosFuturos = dados.eventos
+        .filter(evento => new Date(evento.data) >= hoje)
+        .sort((a, b) => new Date(a.data) - new Date(b.data))
+        .slice(0, 5);
+      
+      if (eventosFuturos.length === 0) {
+        proximosEventos.innerHTML = `
+          <tr>
+            <td colspan="2" class="empty-state">
+              <div>📅</div>
+              <p>Nenhum evento agendado</p>
+            </td>
+          </tr>
+        `;
+      } else {
+        eventosFuturos.forEach(evento => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${evento.titulo}</td>
+            <td>${formatarData(evento.data)}</td>
+          `;
+          proximosEventos.appendChild(tr);
+        });
+      }
+    }
+
+    // Membros - Funcionalidades Completas
+    function showFormMembro() {
+      document.getElementById('form-membro').classList.remove('hidden');
+      document.getElementById('btn-adicionar-membro').classList.add('hidden');
+    }
+    
+    function hideFormMembro() {
+      document.getElementById('form-membro').classList.add('hidden');
+      document.getElementById('btn-adicionar-membro').classList.remove('hidden');
+      document.getElementById('btn-cancelar-membro').classList.add('hidden');
+      
+      // Limpar formulário
+      document.getElementById('membro-id').value = '';
+      document.getElementById('nome').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('telefone').value = '';
+      document.getElementById('data-nascimento').value = '';
+      document.getElementById('data-entrada').value = '';
+      document.getElementById('titulo-form-membro').textContent = '👤 Novo Membro';
+      document.getElementById('btn-salvar-membro').textContent = '💾 Salvar';
+      
+      editandoMembro = false;
+    }
+    
+    function salvarMembro() {
+      const id = document.getElementById('membro-id').value;
+      const nome = document.getElementById('nome').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const telefone = document.getElementById('telefone').value.trim();
+      const dataNascimento = document.getElementById('data-nascimento').value;
+      const dataEntrada = document.getElementById('data-entrada').value;
+      
+      if (!nome || !email || !telefone || !dataEntrada) {
+        showToast('Preencha todos os campos obrigatórios', 'error');
+        return;
+      }
+      
+      if (!validarEmail(email)) {
+        showToast('Por favor, insira um e-mail válido', 'error');
+        return;
+      }
+      
+      // Simular loading
+      const btnSalvar = document.getElementById('btn-salvar-membro');
+      const textoOriginal = btnSalvar.innerHTML;
+      btnSalvar.innerHTML = '<span class="loading"></span> Salvando...';
+      btnSalvar.disabled = true;
+      
+      setTimeout(() => {
+        if (editandoMembro) {
+          // Atualizar membro existente
+          const index = dados.membros.findIndex(m => m.id === parseInt(id));
+          if (index !== -1) {
+            dados.membros[index] = {
+              ...dados.membros[index],
+              nome,
+              email,
+              telefone,
+              dataNascimento,
+              dataEntrada
+            };
+            showToast('Membro atualizado com sucesso!');
+          }
+        } else {
+          // Adicionar novo membro
+          const novoMembro = {
+            id: dados.membros.length > 0 ? Math.max(...dados.membros.map(m => m.id)) + 1 : 1,
+            nome,
+            email,
+            telefone,
+            dataNascimento,
+            dataEntrada
+          };
+          
+          dados.membros.push(novoMembro);
+          showToast('Membro adicionado com sucesso!');
+        }
+        
+        // Restaurar botão
+        btnSalvar.innerHTML = textoOriginal;
+        btnSalvar.disabled = false;
+        
+        hideFormMembro();
+        atualizarListaMembros();
+        atualizarDashboard();
+      }, 800);
+    }
+    
+    function editarMembro(id) {
+      const membro = dados.membros.find(m => m.id === id);
+      if (!membro) return;
+      
+      // Preencher formulário com dados do membro
+      document.getElementById('membro-id').value = membro.id;
+      document.getElementById('nome').value = membro.nome;
+      document.getElementById('email').value = membro.email;
+      document.getElementById('telefone').value = membro.telefone;
+      document.getElementById('data-nascimento').value = membro.dataNascimento;
+      document.getElementById('data-entrada').value = membro.dataEntrada;
+      
+      // Alterar interface para modo edição
+      document.getElementById('titulo-form-membro').textContent = '👤 Editar Membro';
+      document.getElementById('btn-salvar-membro').textContent = '💾 Atualizar';
+      document.getElementById('btn-cancelar-membro').classList.remove('hidden');
+      
+      editandoMembro = true;
+      showFormMembro();
+    }
+    
+    function cancelarEdicaoMembro() {
+      hideFormMembro();
+    }
+    
+    function filtrarMembros() {
+      const termo = document.getElementById('search-membros').value.toLowerCase();
+      const linhas = document.querySelectorAll('#lista-membros tr');
+      
+      linhas.forEach(linha => {
+        const texto = linha.textContent.toLowerCase();
+        linha.style.display = texto.includes(termo) ? '' : 'none';
+      });
+    }
+    
+    function atualizarListaMembros() {
+      const listaMembros = document.getElementById('lista-membros');
+      listaMembros.innerHTML = '';
+      
+      if (dados.membros.length === 0) {
+        listaMembros.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-state">
+              <div>👥</div>
+              <p>Nenhum membro cadastrado</p>
+              <button onclick="showFormMembro()" class="success" style="margin-top: 1rem;">➕ Adicionar Primeiro Membro</button>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      dados.membros.forEach(membro => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${membro.nome}</td>
+          <td>${membro.telefone}</td>
+          <td>${formatarData(membro.dataEntrada)}</td>
+          <td>
+            <button onclick="editarMembro(${membro.id})" class="warning small">✏️ Editar</button>
+            <button onclick="excluirMembro(${membro.id})" class="danger small">🗑️ Excluir</button>
+          </td>
+        `;
+        listaMembros.appendChild(tr);
+      });
+    }
+    
+    function excluirMembro(id) {
+      const membro = dados.membros.find(m => m.id === id);
+      if (!membro) return;
+      
+      if (confirm(`Tem certeza que deseja excluir o membro "${membro.nome}"? Esta ação não pode ser desfeita.`)) {
+        // Verificar se o membro é líder de algum ministério
+        const ministerioComLider = dados.ministerios.find(m => m.liderId === id);
+        if (ministerioComLider) {
+          showToast(`Este membro é líder do ministério "${ministerioComLider.nome}". Atribua outro líder antes de excluir.`, 'error');
+          return;
+        }
+        
+        dados.membros = dados.membros.filter(membro => membro.id !== id);
+        showToast('Membro excluído com sucesso!');
+        atualizarListaMembros();
+        atualizarDashboard();
+      }
+    }
+
+    // Dízimos - Funcionalidades Completas
+    function atualizarSelectMembros() {
+      const select = document.getElementById('membro-dizimo');
+      select.innerHTML = '<option value="">Selecione um membro</option>';
+      
+      dados.membros.forEach(membro => {
+        const option = document.createElement('option');
+        option.value = membro.id;
+        option.textContent = membro.nome;
+        select.appendChild(option);
+      });
+    }
+    
+    function salvarDizimo() {
+      const id = document.getElementById('dizimo-id').value;
+      const membroId = parseInt(document.getElementById('membro-dizimo').value);
+      const valor = parseFloat(document.getElementById('valor-dizimo').value);
+      const data = document.getElementById('data-dizimo').value;
+      
+      if (!membroId || !valor || !data) {
+        showToast('Preencha todos os campos obrigatórios', 'error');
+        return;
+      }
+      
+      if (valor <= 0) {
+        showToast('O valor deve ser maior que zero', 'error');
+        return;
+      }
+      
+      // Simular loading
+      const btnSalvar = document.getElementById('btn-registrar-dizimo');
+      const textoOriginal = btnSalvar.innerHTML;
+      btnSalvar.innerHTML = '<span class="loading"></span> Salvando...';
+      btnSalvar.disabled = true;
+      
+      setTimeout(() => {
+        if (editandoDizimo) {
+          // Atualizar dízimo existente
+          const index = dados.dizimos.findIndex(d => d.id === parseInt(id));
+          if (index !== -1) {
+            dados.dizimos[index] = {
+              ...dados.dizimos[index],
+              membroId,
+              valor,
+              data
+            };
+            showToast('Dízimo atualizado com sucesso!');
+          }
+        } else {
+          // Adicionar novo dízimo
+          const novoDizimo = {
+            id: dados.dizimos.length > 0 ? Math.max(...dados.dizimos.map(d => d.id)) + 1 : 1,
+            membroId,
+            valor,
+            data
+          };
+          
+          dados.dizimos.push(novoDizimo);
+          showToast('Dízimo registrado com sucesso!');
+        }
+        
+        // Restaurar botão
+        btnSalvar.innerHTML = textoOriginal;
+        btnSalvar.disabled = false;
+        
+        cancelarEdicaoDizimo();
+        atualizarHistoricoDizimos();
+        atualizarDashboard();
+      }, 800);
+    }
+    
+    function editarDizimo(id) {
+      const dizimo = dados.dizimos.find(d => d.id === id);
+      if (!dizimo) return;
+      
+      // Preencher formulário com dados do dízimo
+      document.getElementById('dizimo-id').value = dizimo.id;
+      document.getElementById('membro-dizimo').value = dizimo.membroId;
+      document.getElementById('valor-dizimo').value = dizimo.valor;
+      document.getElementById('data-dizimo').value = dizimo.data;
+      
+      // Alterar interface para modo edição
+      document.getElementById('titulo-form-dizimo').textContent = '💰 Editar Dízimo';
+      document.getElementById('btn-registrar-dizimo').textContent = '💾 Atualizar Dízimo';
+      document.getElementById('btn-cancelar-dizimo').classList.remove('hidden');
+      
+      editandoDizimo = true;
+    }
+    
+    function cancelarEdicaoDizimo() {
+      // Limpar formulário
+      document.getElementById('dizimo-id').value = '';
+      document.getElementById('membro-dizimo').value = '';
+      document.getElementById('valor-dizimo').value = '';
+      document.getElementById('data-dizimo').value = '';
+      
+      // Restaurar interface padrão
+      document.getElementById('titulo-form-dizimo').textContent = '💰 Registrar Dízimo';
+      document.getElementById('btn-registrar-dizimo').textContent = '💾 Registrar Dízimo';
+      document.getElementById('btn-cancelar-dizimo').classList.add('hidden');
+      
+      editandoDizimo = false;
+    }
+    
+    function filtrarDizimos() {
+      const termo = document.getElementById('search-dizimos').value.toLowerCase();
+      const linhas = document.querySelectorAll('#historico-dizimos tr');
+      
+      linhas.forEach(linha => {
+        const texto = linha.textContent.toLowerCase();
+        linha.style.display = texto.includes(termo) ? '' : 'none';
+      });
+    }
+    
+    function atualizarHistoricoDizimos() {
+      const historico = document.getElementById('historico-dizimos');
+      historico.innerHTML = '';
+      
+      if (dados.dizimos.length === 0) {
+        historico.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-state">
+              <div>💰</div>
+              <p>Nenhum dízimo registrado</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      // Ordenar dízimos por data (mais recentes primeiro)
+      const dizimosOrdenados = [...dados.dizimos].sort((a, b) => 
+        new Date(b.data) - new Date(a.data)
+      );
+      
+      dizimosOrdenados.forEach(dizimo => {
+        const membro = dados.membros.find(m => m.id === dizimo.membroId);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${membro ? membro.nome : 'Membro não encontrado'}</td>
+          <td>R$ ${dizimo.valor.toFixed(2)}</td>
+          <td>${formatarData(dizimo.data)}</td>
+          <td>
+            <button onclick="editarDizimo(${dizimo.id})" class="warning small">✏️ Editar</button>
+            <button onclick="excluirDizimo(${dizimo.id})" class="danger small">🗑️ Excluir</button>
+          </td>
+        `;
+        historico.appendChild(tr);
+      });
+    }
+    
+    function excluirDizimo(id) {
+      const dizimo = dados.dizimos.find(d => d.id === id);
+      if (!dizimo) return;
+      
+      const membro = dados.membros.find(m => m.id === dizimo.membroId);
+      
+      if (confirm(`Tem certeza que deseja excluir o dízimo de ${membro ? membro.nome : 'este membro'} no valor de R$ ${dizimo.valor.toFixed(2)}?`)) {
+        dados.dizimos = dados.dizimos.filter(dizimo => dizimo.id !== id);
+        showToast('Dízimo excluído com sucesso!');
+        atualizarHistoricoDizimos();
+        atualizarDashboard();
+      }
+    }
+
+    // Eventos - Funcionalidades Completas
+    function salvarEvento() {
+      const id = document.getElementById('evento-id').value;
+      const titulo = document.getElementById('titulo-evento').value.trim();
+      const descricao = document.getElementById('descricao-evento').value.trim();
+      const data = document.getElementById('data-evento').value;
+      const hora = document.getElementById('hora-evento').value;
+      
+      if (!titulo || !data || !hora) {
+        showToast('Preencha todos os campos obrigatórios', 'error');
+        return;
+      }
+      
+      // Verificar se a data é no passado
+      const dataEvento = new Date(data + 'T' + hora);
+      if (dataEvento < new Date()) {
+        showToast('A data do evento não pode ser no passado', 'warning');
+        return;
+      }
+      
+      // Simular loading
+      const btnSalvar = document.getElementById('btn-agendar-evento');
+      const textoOriginal = btnSalvar.innerHTML;
+      btnSalvar.innerHTML = '<span class="loading"></span> Salvando...';
+      btnSalvar.disabled = true;
+      
+      setTimeout(() => {
+        if (editandoEvento) {
+          // Atualizar evento existente
+          const index = dados.eventos.findIndex(e => e.id === parseInt(id));
+          if (index !== -1) {
+            dados.eventos[index] = {
+              ...dados.eventos[index],
+              titulo,
+              descricao,
+              data,
+              hora
+            };
+            showToast('Evento atualizado com sucesso!');
+          }
+        } else {
+          // Adicionar novo evento
+          const novoEvento = {
+            id: dados.eventos.length > 0 ? Math.max(...dados.eventos.map(e => e.id)) + 1 : 1,
+            titulo,
+            descricao,
+            data,
+            hora
+          };
+          
+          dados.eventos.push(novoEvento);
+          showToast('Evento agendado com sucesso!');
+        }
+        
+        // Restaurar botão
+        btnSalvar.innerHTML = textoOriginal;
+        btnSalvar.disabled = false;
+        
+        cancelarEdicaoEvento();
+        atualizarListaEventos();
+        atualizarDashboard();
+      }, 800);
+    }
+    
+    function editarEvento(id) {
+      const evento = dados.eventos.find(e => e.id === id);
+      if (!evento) return;
+      
+      // Preencher formulário com dados do evento
+      document.getElementById('evento-id').value = evento.id;
+      document.getElementById('titulo-evento').value = evento.titulo;
+      document.getElementById('descricao-evento').value = evento.descricao;
+      document.getElementById('data-evento').value = evento.data;
+      document.getElementById('hora-evento').value = evento.hora;
+      
+      // Alterar interface para modo edição
+      document.getElementById('btn-agendar-evento').textContent = '💾 Atualizar Evento';
+      document.getElementById('btn-cancelar-evento').classList.remove('hidden');
+      
+      editandoEvento = true;
+    }
+    
+    function cancelarEdicaoEvento() {
+      // Limpar formulário
+      document.getElementById('evento-id').value = '';
+      document.getElementById('titulo-evento').value = '';
+      document.getElementById('descricao-evento').value = '';
+      document.getElementById('data-evento').value = '';
+      document.getElementById('hora-evento').value = '';
+      
+      // Restaurar interface padrão
+      document.getElementById('btn-agendar-evento').textContent = '💾 Agendar Evento';
+      document.getElementById('btn-cancelar-evento').classList.add('hidden');
+      
+      editandoEvento = false;
+    }
+    
+    function filtrarEventos() {
+      const termo = document.getElementById('search-eventos').value.toLowerCase();
+      const linhas = document.querySelectorAll('#lista-eventos tr');
+      
+      linhas.forEach(linha => {
+        const texto = linha.textContent.toLowerCase();
+        linha.style.display = texto.includes(termo) ? '' : 'none';
+      });
+    }
+    
+    function atualizarListaEventos() {
+      const listaEventos = document.getElementById('lista-eventos');
+      listaEventos.innerHTML = '';
+      
+      const hoje = new Date();
+      const eventosFuturos = dados.eventos
+        .filter(evento => new Date(evento.data) >= hoje)
+        .sort((a, b) => new Date(a.data) - new Date(b.data));
+      
+      if (eventosFuturos.length === 0) {
+        listaEventos.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-state">
+              <div>📅</div>
+              <p>Nenhum evento agendado</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      eventosFuturos.forEach(evento => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${evento.titulo}</td>
+          <td>${formatarData(evento.data)}</td>
+          <td>${evento.hora}</td>
+          <td>
+            <button onclick="editarEvento(${evento.id})" class="warning small">✏️ Editar</button>
+            <button onclick="excluirEvento(${evento.id})" class="danger small">🗑️ Excluir</button>
+          </td>
+        `;
+        listaEventos.appendChild(tr);
+      });
+    }
+    
+    function excluirEvento(id) {
+      const evento = dados.eventos.find(e => e.id === id);
+      if (!evento) return;
+      
+      if (confirm(`Tem certeza que deseja excluir o evento "${evento.titulo}"?`)) {
+        dados.eventos = dados.eventos.filter(evento => evento.id !== id);
+        showToast('Evento excluído com sucesso!');
+        atualizarListaEventos();
+        atualizarDashboard();
+      }
+    }
+
+    // Ministérios - Funcionalidades Completas
+    function showFormMinisterio() {
+      document.getElementById('form-ministerio').classList.remove('hidden');
+      document.getElementById('btn-adicionar-ministerio').classList.add('hidden');
+    }
+    
+    function hideFormMinisterio() {
+      document.getElementById('form-ministerio').classList.add('hidden');
+      document.getElementById('btn-adicionar-ministerio').classList.remove('hidden');
+      document.getElementById('btn-cancelar-ministerio').classList.add('hidden');
+      
+      // Limpar formulário
+      document.getElementById('ministerio-id').value = '';
+      document.getElementById('nome-ministerio').value = '';
+      document.getElementById('descricao-ministerio').value = '';
+      document.getElementById('lider-ministerio').value = '';
+      document.getElementById('titulo-form-ministerio').textContent = '🎯 Novo Ministério';
+      document.getElementById('btn-salvar-ministerio').textContent = '💾 Salvar';
+      
+      editandoMinisterio = false;
+    }
+    
+    function salvarMinisterio() {
+      const id = document.getElementById('ministerio-id').value;
+      const nome = document.getElementById('nome-ministerio').value.trim();
+      const descricao = document.getElementById('descricao-ministerio').value.trim();
+      const liderId = parseInt(document.getElementById('lider-ministerio').value);
+      
+      if (!nome || !liderId) {
+        showToast('Preencha todos os campos obrigatórios', 'error');
+        return;
+      }
+      
+      // Simular loading
+      const btnSalvar = document.getElementById('btn-salvar-ministerio');
+      const textoOriginal = btnSalvar.innerHTML;
+      btnSalvar.innerHTML = '<span class="loading"></span> Salvando...';
+      btnSalvar.disabled = true;
+      
+      setTimeout(() => {
+        if (editandoMinisterio) {
+          // Atualizar ministério existente
+          const index = dados.ministerios.findIndex(m => m.id === parseInt(id));
+          if (index !== -1) {
+            dados.ministerios[index] = {
+              ...dados.ministerios[index],
+              nome,
+              descricao,
+              liderId
+            };
+            showToast('Ministério atualizado com sucesso!');
+          }
+        } else {
+          // Adicionar novo ministério
+          const novoMinisterio = {
+            id: dados.ministerios.length > 0 ? Math.max(...dados.ministerios.map(m => m.id)) + 1 : 1,
+            nome,
+            descricao,
+            liderId,
+            membrosIds: [liderId] // O líder é automaticamente adicionado como membro
+          };
+          
+          dados.ministerios.push(novoMinisterio);
+          showToast('Ministério criado com sucesso!');
+        }
+        
+        // Restaurar botão
+        btnSalvar.innerHTML = textoOriginal;
+        btnSalvar.disabled = false;
+        
+        hideFormMinisterio();
+        atualizarListaMinisterios();
+        atualizarDashboard();
+      }, 800);
+    }
+    
+    function editarMinisterio(id) {
+      const ministerio = dados.ministerios.find(m => m.id === id);
+      if (!ministerio) return;
+      
+      // Preencher formulário com dados do ministério
+      document.getElementById('ministerio-id').value = ministerio.id;
+      document.getElementById('nome-ministerio').value = ministerio.nome;
+      document.getElementById('descricao-ministerio').value = ministerio.descricao || '';
+      document.getElementById('lider-ministerio').value = ministerio.liderId;
+      
+      // Alterar interface para modo edição
+      document.getElementById('titulo-form-ministerio').textContent = '🎯 Editar Ministério';
+      document.getElementById('btn-salvar-ministerio').textContent = '💾 Atualizar';
+      document.getElementById('btn-cancelar-ministerio').classList.remove('hidden');
+      
+      editandoMinisterio = true;
+      showFormMinisterio();
+    }
+    
+    function cancelarEdicaoMinisterio() {
+      hideFormMinisterio();
+    }
+    
+    function atualizarSelectLideres() {
+      const select = document.getElementById('lider-ministerio');
+      select.innerHTML = '<option value="">Selecione um líder</option>';
+      
+      dados.membros.forEach(membro => {
+        const option = document.createElement('option');
+        option.value = membro.id;
+        option.textContent = membro.nome;
+        select.appendChild(option);
+      });
+    }
+    
+    function filtrarMinisterios() {
+      const termo = document.getElementById('search-ministerios').value.toLowerCase();
+      const linhas = document.querySelectorAll('#lista-ministerios tr');
+      
+      linhas.forEach(linha => {
+        const texto = linha.textContent.toLowerCase();
+        linha.style.display = texto.includes(termo) ? '' : 'none';
+      });
+    }
+    
+    function atualizarListaMinisterios() {
+      const listaMinisterios = document.getElementById('lista-ministerios');
+      listaMinisterios.innerHTML = '';
+      
+      if (dados.ministerios.length === 0) {
+        listaMinisterios.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-state">
+              <div>🎯</div>
+              <p>Nenhum ministério cadastrado</p>
+              <button onclick="showFormMinisterio()" class="success" style="margin-top: 1rem;">➕ Criar Primeiro Ministério</button>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      dados.ministerios.forEach(ministerio => {
+        const lider = dados.membros.find(m => m.id === ministerio.liderId);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${ministerio.nome}</td>
+          <td>${lider ? lider.nome : 'Líder não encontrado'}</td>
+          <td>${ministerio.membrosIds.length}</td>
+          <td>
+            <button onclick="editarMinisterio(${ministerio.id})" class="warning small">✏️ Editar</button>
+            <button onclick="excluirMinisterio(${ministerio.id})" class="danger small">🗑️ Excluir</button>
+          </td>
+        `;
+        listaMinisterios.appendChild(tr);
+      });
+    }
+    
+    function excluirMinisterio(id) {
+      const ministerio = dados.ministerios.find(m => m.id === id);
+      if (!ministerio) return;
+      
+      if (confirm(`Tem certeza que deseja excluir o ministério "${ministerio.nome}"?`)) {
+        dados.ministerios = dados.ministerios.filter(ministerio => ministerio.id !== id);
+        showToast('Ministério excluído com sucesso!');
+        atualizarListaMinisterios();
+        atualizarDashboard();
+      }
+    }
+
+    // Funções auxiliares
+    function formatarData(dataString) {
+      if (!dataString) return '-';
+      const data = new Date(dataString);
+      return data.toLocaleDateString('pt-BR');
+    }
+    
+    function validarEmail(email) {
+      const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return regex.test(email);
+    }
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', function() {
+      // Definir data atual como padrão para alguns campos
+      const hoje = new Date().toISOString().split('T')[0];
+      document.getElementById('data-dizimo').value = hoje;
+      document.getElementById('data-evento').value = hoje;
+      document.getElementById('data-entrada').value = hoje;
+      
+      // Definir hora atual como padrão
+      const agora = new Date();
+      const hora = agora.getHours().toString().padStart(2, '0');
+      const minuto = agora.getMinutes().toString().padStart(2, '0');
+      document.getElementById('hora-evento').value = `${hora}:${minuto}`;
+      
+      // Inicializar dashboard
+      atualizarDashboard();
+      
+      showToast('Sistema carregado com sucesso!', 'info');
+    });
+  </script>
+</body>
+</html>
